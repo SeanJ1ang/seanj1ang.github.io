@@ -3,7 +3,8 @@ let en=false, filter=0, byTopic=false
 const tr=(zh,eng)=>en?eng:zh
 const ext=(url,title,cls='')=>`<a target="_blank" rel="noopener noreferrer" href="${url}" class="${cls}">${title}</a>`
 const fullName=()=>tr('姜尚松','Shangsong Jiang')
-const teamNames=a=>a.team.replace('Shangsong Jiang','<b>'+fullName()+'</b>')
+const localize=value=>Array.isArray(value)?tr(...value):value
+const teamNames=a=>localize(a.team).replace('Shangsong Jiang','<b>'+fullName()+'</b>')
 const scholar="https://scholar.google.com/citations?user=JriZg40AAAAJ"
 
 const headings=(zh,eng)=>`<h2>${tr(zh,eng)}</h2>`
@@ -57,6 +58,7 @@ function profile(){
  <p>${tr('中国矿业大学 · 江苏徐州','China University of Mining and Technology, Xuzhou')}</p>
  <div class="contact">${ext(scholar+'&hl='+tr('zh-CN','en'),cap+'Google Scholar')}<a href="#publications">${book}${tr('论文','Papers')}</a></div></div></div>
  <section class="news" id="news">${headings('近期动态','News')}<div>
+ <a href="#anchor"><time>[2026] 🏆</time><span>${tr('ANCHOR 获飞书 AI 先锋未来人才大赛安克创新赛道第一名，入围全国 40 强。','ANCHOR placed first in the Anker Innovations track of Feishu’s AI for Future Talent competition and reached the national top 40.')}</span></a>
  <a href="#d0"><time>[07/2026] 🏆</time><span>${tr('Vela 获 DNA Paris 设计大奖，Desyn 获荣誉提名。','Vela won a DNA Paris Design Award and Desyn received an honorable mention.')}</span></a>
  <a href="#p1"><time>[04/2026] 📄</time><span>${tr('触屏三维交互论文发表于','Our 3D touch paper appeared in')} <em>IJHCI</em>${tr('。','.')}</span></a>
  <a href="#d1"><time>[03/2026] 🏅</time><span>${tr('RehabFlex、FreshLite、Desyn 和 AU-LOV 获 MUSE 设计奖学生组银奖。','RehabFlex, FreshLite, Desyn and AU-LOV won silver at the MUSE Design Awards.')}</span></a>
@@ -70,6 +72,14 @@ const dna='DNA Paris Design Awards · '
 const muse='MUSE Design Awards · Silver Winner'
 const musePage=id=>'https://design.museaward.com/winners-info.php?id='+id
 const works=[
+ {id:'anchor',name:'ANCHOR',image:'feishu-talent.png',
+  imageLabel:['2026 飞书 AI 先锋未来人才大赛赛事标识','2026 Feishu AI for Future Talent competition logo'],
+  subtitle:['AI 辅助产品设计与定义工作台','An AI workspace for product design and definition'],
+  prize:['2026 飞书 AI 先锋未来人才大赛','2026 Feishu AI for Future Talent Competition'],
+  result:['安克创新赛道第一名 · 全国 40 强','1st place, Anker Innovations track · Top 40 nationwide'],
+  url:'https://activity.feishu.cn/future-talent',
+  team:['对对队 · 团队成员 Shangsong Jiang','Team Duidui · Team member Shangsong Jiang'],
+  text:['我们在飞书上搭建了 ANCHOR。以「择醒」（Sleep Aware）为例，AI 从用户调研中提取需求、质疑方案假设，产品、设计和工程团队共同决定采用哪种方案，并记录取舍依据。','We built ANCHOR in Feishu. In our Sleep Aware case study, AI identified needs in user research and challenged design assumptions. Product managers, designers and engineers compared concepts and documented why they chose one.']},
  {id:'d0',name:'Vela',image:'velaAward.png',prize:dna+'Winner',
   url:'https://dna.paris/social/zoom.php?eid=71-95188-26',team:'Shangsong Jiang, Junyi Chen',
   subtitle:['酒精使用障碍康复辅助穿戴设备','A wearable for alcohol use disorder recovery'],
@@ -96,13 +106,18 @@ const works=[
   text:['履带式平台可跟随救援人员运送氧气瓶和急救设备，并沿原路自主返航。','A tracked platform follows rescuers through confined spaces with oxygen and first-aid supplies, then retraces its route autonomously.'],
   shortlisted:true}
 ]
-const awardLabel=a=>a.shortlisted?a.prize+' · '+tr('入围 300 强','Shortlist of 300'):a.prize
+const awardLabel=a=>a.shortlisted?a.prize+' · '+tr('入围 300 强','Shortlist of 300'):localize(a.prize)
+const awardCredit=a=>{
+ const label=a.url?ext(a.url,awardLabel(a)):awardLabel(a)
+ return a.result?label+'<div class="result">'+tr(...a.result)+'</div>':label
+}
+const workAlt=work=>work.imageLabel?tr(...work.imageLabel):work.name+' · '+tr(...work.subtitle)
 function designs(){
  return works.map(work=>{
   const honors=work.honors||[work]
-  const image=`<button class="work-image" data-award="${work.id}" aria-label="${tr('放大作品图','Enlarge image')} · ${work.name}"><img loading="lazy" decoding="async" src="${work.image}" alt="${work.name} · ${tr(...work.subtitle)}"></button>`
+  const image=`<button class="work-image" data-award="${work.id}" aria-label="${tr('放大查看','Enlarge')} · ${workAlt(work)}"><img loading="lazy" decoding="async" src="${work.image}" alt="${workAlt(work)}"></button>`
   const credits=honors.map(a=>`<div class="prize">
-   ${a.url?ext(a.url,awardLabel(a)):awardLabel(a)}
+   ${awardCredit(a)}
    <div class="team">${teamNames(a)}</div></div>`).join('')
   return `<article class="work" id="${work.id}">
    <div class="work-media">${image}</div>
@@ -114,13 +129,13 @@ function openAward(id){
  const work=works.find(item=>item.id===id)
  if(!work)return
  const credit=(work.honors||[work]).map(a=>{
-  const label=a.url?ext(a.url,awardLabel(a)):awardLabel(a)
+  const label=awardCredit(a)
   const note=a.shortlisted?tr(
  '<br>中国矿业大学 · 类别 11 可持续城市与社区 · 从约 7,000 件投稿中入围<br>作品图由设计者提供',
  '<br>China University of Mining and Technology · Category 11 Sustainable Cities + Communities · Selected from around 7,000 entries<br>Image courtesy of the designers'):''
-  return `${label} · ${teamNames(a)}${note}`
+  return `${label}${a.result?'':' · '}${teamNames(a)}${note}`
  }).join('<br>')
- $('#product figure').innerHTML=`<img src="${work.image}" alt="${work.name} · ${tr(...work.subtitle)}"><figcaption><b>${work.name}</b><br>${credit}</figcaption>`
+ $('#product figure').innerHTML=`<img src="${work.image}" alt="${workAlt(work)}"><figcaption><b>${work.name}</b><br>${credit}</figcaption>`
  $('#product').showModal()
  $('#product').scrollTop=0
 }

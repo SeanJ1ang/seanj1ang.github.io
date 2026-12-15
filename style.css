@@ -69,6 +69,8 @@ button.zoom:hover>*{transform:scale(1.025)}
 .work-image img{display:block;width:100%;max-height:148px;object-fit:contain;border-radius:3px}
 .work h3{line-height:1.4}
 .work h3 span{font-size:14px;font-weight:400;color:#465362;margin-left:6px}
+.result{font-weight:600;margin-top:2px;color:#273a55}
+#anchor .work-image img{width:86%;margin-inline:auto}
 .prize{font-size:14px;margin-top:4px}
 .honors{display:flex;flex-wrap:wrap;gap:3px 24px}
 
