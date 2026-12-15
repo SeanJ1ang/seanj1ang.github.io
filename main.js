@@ -4,7 +4,7 @@ const tr=(zh,eng)=>en?eng:zh
 const ext=(url,title,cls='')=>`<a target="_blank" rel="noopener noreferrer" href="${url}" class="${cls}">${title}</a>`
 const fullName=()=>tr('姜尚松','Shangsong Jiang')
 const localize=value=>Array.isArray(value)?tr(...value):value
-const teamNames=a=>localize(a.team).replace('Shangsong Jiang','<b>'+fullName()+'</b>')
+const teamNames=a=>a.team.replace('Shangsong Jiang','<b>'+fullName()+'</b>')
 const scholar="https://scholar.google.com/citations?user=JriZg40AAAAJ"
 
 const headings=(zh,eng)=>`<h2>${tr(zh,eng)}</h2>`
@@ -66,20 +66,12 @@ function profile(){
  </div></section>
 
  <section class="sidelinks"><h2>${tr('更多经历','More')}</h2>
- <a href="#projects">${tr('研究项目','Research projects')}</a><a href="#patents">${tr('授权专利','Patents')}</a><a href="#design">${tr('设计作品与竞赛','Design & awards')}</a><a href="#education">${tr('教育与荣誉','Education & honors')}</a></section>`
+ <a href="#projects">${tr('研究与实践项目','Research & Applied Projects')}</a><a href="#patents">${tr('授权专利','Patents')}</a><a href="#design">${tr('设计竞赛奖项','Design Awards')}</a><a href="#education">${tr('教育与荣誉','Education & honors')}</a></section>`
 }
 const dna='DNA Paris Design Awards · '
 const muse='MUSE Design Awards · Silver Winner'
 const musePage=id=>'https://design.museaward.com/winners-info.php?id='+id
 const works=[
- {id:'anchor',name:'ANCHOR',image:'feishu-talent.png',
-  imageLabel:['2026 飞书 AI 先锋未来人才大赛赛事标识','2026 Feishu AI for Future Talent competition logo'],
-  subtitle:['AI 辅助产品设计与定义工作台','An AI workspace for product design and definition'],
-  prize:['2026 飞书 AI 先锋未来人才大赛','2026 Feishu AI for Future Talent Competition'],
-  result:['安克创新赛道第一名 · 全国 40 强','1st place, Anker Innovations track · Top 40 nationwide'],
-  url:'https://activity.feishu.cn/future-talent',
-  team:['对对队 · 团队成员 Shangsong Jiang','Team Duidui · Team member Shangsong Jiang'],
-  text:['我们在飞书上搭建了 ANCHOR。以「择醒」（Sleep Aware）为例，AI 从用户调研中提取需求、质疑方案假设，产品、设计和工程团队共同决定采用哪种方案，并记录取舍依据。','We built ANCHOR in Feishu. In our Sleep Aware case study, AI identified needs in user research and challenged design assumptions. Product managers, designers and engineers compared concepts and documented why they chose one.']},
  {id:'d0',name:'Vela',image:'velaAward.png',prize:dna+'Winner',
   url:'https://dna.paris/social/zoom.php?eid=71-95188-26',team:'Shangsong Jiang, Junyi Chen',
   subtitle:['酒精使用障碍康复辅助穿戴设备','A wearable for alcohol use disorder recovery'],
@@ -106,12 +98,9 @@ const works=[
   text:['履带式平台可跟随救援人员运送氧气瓶和急救设备，并沿原路自主返航。','A tracked platform follows rescuers through confined spaces with oxygen and first-aid supplies, then retraces its route autonomously.'],
   shortlisted:true}
 ]
-const awardLabel=a=>a.shortlisted?a.prize+' · '+tr('入围 300 强','Shortlist of 300'):localize(a.prize)
-const awardCredit=a=>{
- const label=a.url?ext(a.url,awardLabel(a)):awardLabel(a)
- return a.result?label+'<div class="result">'+tr(...a.result)+'</div>':label
-}
-const workAlt=work=>work.imageLabel?tr(...work.imageLabel):work.name+' · '+tr(...work.subtitle)
+const awardLabel=a=>a.shortlisted?a.prize+' · '+tr('入围 300 强','Shortlist of 300'):a.prize
+const awardCredit=a=>a.url?ext(a.url,awardLabel(a)):awardLabel(a)
+const workAlt=work=>work.name+' · '+tr(...work.subtitle)
 function designs(){
  return works.map(work=>{
   const honors=work.honors||[work]
@@ -133,15 +122,17 @@ function openAward(id){
   const note=a.shortlisted?tr(
  '<br>中国矿业大学 · 类别 11 可持续城市与社区 · 从约 7,000 件投稿中入围<br>作品图由设计者提供',
  '<br>China University of Mining and Technology · Category 11 Sustainable Cities + Communities · Selected from around 7,000 entries<br>Image courtesy of the designers'):''
-  return `${label}${a.result?'':' · '}${teamNames(a)}${note}`
+  return `${label} · ${teamNames(a)}${note}`
  }).join('<br>')
  $('#product figure').innerHTML=`<img src="${work.image}" alt="${workAlt(work)}"><figcaption><b>${work.name}</b><br>${credit}</figcaption>`
  $('#product').showModal()
  $('#product').scrollTop=0
 }
+const anchorCompetition=()=>ext('https://activity.feishu.cn/future-talent',tr('2026 飞书 AI 先锋未来人才大赛','2026 Feishu AI for Future Talent Competition'))
 const illustrations={
- meituan:{file:'meituan.jpg',alt:['美团标识','Meituan logo'],
-  source:()=>ext('https://www.meituan.com/media',tr('美团媒体资源','Meituan media resources'))},
+ anchor:{file:['feishu-talent.png','anchor-en.png'],alt:['2026 飞书 AI 先锋未来人才大赛赛事标识','ANCHOR project wordmark'],source:anchorCompetition},
+ meituan:{file:['meituan.jpg','meituan-en.svg'],alt:['美团标识','Meituan wordmark'],
+  source:()=>ext(tr('https://www.meituan.com/media','https://www.meituan.com/en-US/about-us'),tr('美团媒体资源','About Meituan'))},
  nsfc:{file:'dashboard-study.jpg',alt:['从仪表盘界面提取实验材料','Abstracting dashboard layouts into experimental stimuli'],
   source:()=>ext('https://www.mdpi.com/1424-8220/24/18/5966','Sensors 2024 · Fig. 1')+' · © N. Zhang, J. Zhang, S. Jiang, W. Ge · '+ext('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')},
  CN221578492U:{file:'CN221578492U.png',alt:['担架轮椅立体图','Stretcher wheelchair in perspective'],figure:5},
@@ -151,15 +142,15 @@ const patentURL=id=>'https://patents.google.com/patent/'+id+tr('/zh','/en')
 function illustratedEntry(id,date){
  const item=illustrations[id]
  const alt=tr(...item.alt)
- return `<article class="entry illustrated">
- <button class="illustration" data-illustration="${id}" aria-label="${tr('放大查看','Enlarge')} · ${alt}"><img src="${item.file}" alt="${alt}"></button>
+ return `<article class="entry illustrated" id="${id}">
+ <button class="illustration" data-illustration="${id}" aria-label="${tr('放大查看','Enlarge')} · ${alt}"><img src="${localize(item.file)}" alt="${alt}"></button>
  <div><time>${date}</time>`
 }
 function showIllustration(id){
  const item=illustrations[id]
  const alt=tr(...item.alt)
  const credit=item.source?item.source():ext(patentURL(id),id+' · '+tr('说明书附图 ','Fig. ')+item.figure)
- $('#researchFig figure').innerHTML=`<img src="${item.file}" alt="${alt}"><figcaption>${alt}<br>${credit}</figcaption>`
+ $('#researchFig figure').innerHTML=`<img src="${localize(item.file)}" alt="${alt}"><figcaption>${alt}<br>${credit}</figcaption>`
  $('#researchFig').showModal()
  $('#researchFig').scrollTop=0
 }
@@ -180,7 +171,11 @@ function render(){
  <section id="publications"><div class="title">${headings('学术论文','Publications')}<div id="views"></div></div><div id="filters"></div>
  <div id="paperlist" aria-live="polite"></div>
 </section>
- <section id="projects">${headings('研究项目','Research projects')}
+ <section id="projects">${headings('研究与实践项目','Research & Applied Projects')}
+ ${illustratedEntry('anchor','2026')}<h3>${tr('ANCHOR · AI 辅助产品设计与定义工作台','ANCHOR · An AI workspace for product design and definition')}</h3>
+ <div class="role">${tr('对对队 · 团队成员','Team Duidui · Team member')} · ${fullName()}</div>
+ <p>${tr('我们在飞书上搭建了 ANCHOR。以「择醒」（Sleep Aware）为例，AI 从用户调研中提取需求、质疑方案假设，产品、设计和工程团队共同决定采用哪种方案，并记录取舍依据。','We built ANCHOR in Feishu. In our Sleep Aware case study, AI identified needs in user research and challenged design assumptions. Product managers, designers and engineers compared concepts and documented why they chose one.')}</p>
+ <div class="project-award">${anchorCompetition()}<span class="result">${tr('安克创新赛道第一名 · 全国 40 强','1st place, Anker Innovations track · Top 40 nationwide')}</span></div></div></article>
  ${illustratedEntry('meituan','2025.10 – 2026.02')}<h3>${tr('美团 · 移动界面动线冗余度研究','Meituan · Redundant steps in mobile user journeys')}</h3>
  <div class="role">${tr('核心成员　/　导师　张晶','Core team member · Advisor: Jing Zhang')}</div>
  <p>${tr('我通过用户访谈和操作观察，研究用户在外卖、到餐和酒店预订中遇到的重复操作与路径回退问题，参与建立移动界面冗余度评价方法。','Through interviews and task observation, I studied repeated actions and backtracking across food delivery, dining and hotel booking. I helped develop a method for evaluating unnecessary steps in mobile interfaces.')}</p></div></article>
@@ -189,7 +184,7 @@ function render(){
  <p>${tr('我使用 Tobii Pro Fusion 250 Hz 眼动仪与 ErgoLAB 采集反应时、注视和扫描路径数据，并编写 Python 程序，量化不同界面布局的视觉组织度。','I collected response times, fixations and scan paths using a Tobii Pro Fusion 250 Hz eye tracker and ErgoLAB. I wrote Python programs to quantify the visual organization of interface layouts.')}</p></div></article></section>
  <section id="patents">${headings('授权专利','Patents')}
  ${[['2024.08.23','CN221578492U','一种瘫痪患者用担架轮椅','Stretcher wheelchair for people with paralysis','<b>姜尚松</b>、陈君怡、龚正、张诺雯、姜丹妮、张晶','<b>S. Jiang</b>, J. Chen, Z. Gong, N. Zhang, D. Jiang, J. Zhang'],['2024.07.16','CN221330576U','一种智能办公桌','Smart office desk','张诺雯、张晶、<b>姜尚松</b>','N. Zhang, J. Zhang, <b>S. Jiang</b>']].map(([date,id,z,e,az,ae])=>`${illustratedEntry(id,date)}<h3>${ext(patentURL(id),tr(z,e))}</h3><p class="authors">${tr(az,ae)}</p><div class="muted">${id} · ${tr('中国实用新型 · 南京林业大学','Chinese utility model · Nanjing Forestry University')}</div></div></article>`).join('')}</section>
- <section id="design"><div class="sectionhead">${headings('设计作品与竞赛','Design & awards')}<time>2026</time></div>${designs()}</section>
+ <section id="design"><div class="sectionhead">${headings('设计竞赛奖项','Design Awards')}<time>2026</time></div>${designs()}</section>
  <section id="education">${headings('教育与荣誉','Education & honors')}
  <article class="entry"><time>2025.09 – ${tr('至今','Present')}</time><div><h3>${tr('中国矿业大学','China University of Mining and Technology')}</h3><p>${tr('建筑与设计学院 · 设计学硕士在读　/　导师　邵将','Master’s student in Design, School of Architecture and Design · Advisor: Jiang Shao')}</p></div></article>
  <article class="entry"><time>2021.09 – 2025.06</time><div><h3>${tr('南京林业大学','Nanjing Forestry University')}</h3><p>${tr('家具设计与工程本科　/　导师　张晶、朱兆龙','Bachelor’s studies in Furniture Design and Engineering · Advisors: Jing Zhang and Zhaolong Zhu')}</p><p class="muted">${tr('校优秀毕业生 · 校学科竞赛先进个人 · 校三好学生','University honors: Outstanding Graduate, Excellence in Academic Competitions, Merit Student')}</p></div></article></section>`
