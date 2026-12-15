@@ -30,7 +30,7 @@ const papers = [
     "authors": "<b>S. Jiang</b>, D. Buck, J. Chen, D. Jiang, M. Song, J. Guan, Z. Zhu, X. Wang",
     "venue": "Wood Material Science & Engineering · 21(5), 2821–2830",
     "group": 3,
-    "badge": "WMSE"
+    "badge": "Wood Mater. Sci. Eng."
   },
   {
     "id": 5,
