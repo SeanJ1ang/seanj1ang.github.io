@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s)
-let en=false, filter=0, byTopic=false
+let en=new URLSearchParams(location.search).get('lang')==='en', filter=0, byTopic=false
 const tr=(zh,eng)=>en?eng:zh
 const ext=(url,title,cls='')=>`<a target="_blank" rel="noopener noreferrer" href="${url}" class="${cls}">${title}</a>`
 const fullName=()=>tr('姜尚松','Shangsong Jiang')
@@ -189,7 +189,17 @@ function render(){
  <article class="entry"><time>2025.09 – ${tr('至今','Present')}</time><div><h3>${tr('中国矿业大学','China University of Mining and Technology')}</h3><p>${tr('建筑与设计学院 · 设计学硕士在读　/　导师　邵将','Master’s student in Design, School of Architecture and Design · Advisor: Jiang Shao')}</p></div></article>
  <article class="entry"><time>2021.09 – 2025.06</time><div><h3>${tr('南京林业大学','Nanjing Forestry University')}</h3><p>${tr('家具设计与工程本科　/　导师　张晶、朱兆龙','Bachelor’s studies in Furniture Design and Engineering · Advisors: Jing Zhang and Zhaolong Zhu')}</p><p class="muted">${tr('校优秀毕业生 · 校学科竞赛先进个人 · 校三好学生','University honors: Outstanding Graduate, Excellence in Academic Competitions, Merit Student')}</p></div></article></section>`
  listPapers()
- $('#language').onclick=()=>{en=!en;render();$('#language').focus({preventScroll:true})}
+ $('#language').onclick=()=>{
+  en=!en
+  if(location.protocol==='https:'||location.protocol==='http:'){
+   const url=new URL(location.href)
+   if(en)url.searchParams.set('lang','en')
+   else url.searchParams.delete('lang')
+   history.replaceState(history.state,'',url)
+  }
+  render()
+  $('#language').focus({preventScroll:true})
+ }
  $('#publications').onclick=e=>{
   const pic=e.target.closest('[data-pic]')
   if(pic){openFigure(+pic.dataset.pic);return}
