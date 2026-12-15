@@ -124,6 +124,30 @@ function openAward(id){
  $('#product').showModal()
  $('#product').scrollTop=0
 }
+const illustrations={
+ meituan:{file:'meituan.jpg',alt:['美团标识','Meituan logo'],
+  source:()=>ext('https://www.meituan.com/media',tr('美团媒体资源','Meituan media resources'))},
+ nsfc:{file:'dashboard-study.jpg',alt:['从仪表盘界面提取实验材料','Abstracting dashboard layouts into experimental stimuli'],
+  source:()=>ext('https://www.mdpi.com/1424-8220/24/18/5966','Sensors 2024 · Fig. 1')+' · © N. Zhang, J. Zhang, S. Jiang, W. Ge · '+ext('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')},
+ CN221578492U:{file:'CN221578492U.png',alt:['担架轮椅立体图','Stretcher wheelchair in perspective'],figure:5},
+ CN221330576U:{file:'CN221330576U.png',alt:['智能办公桌整体结构','Smart office desk assembly'],figure:1}
+}
+const patentURL=id=>'https://patents.google.com/patent/'+id+tr('/zh','/en')
+function illustratedEntry(id,date){
+ const item=illustrations[id]
+ const alt=tr(...item.alt)
+ return `<article class="entry illustrated">
+ <button class="illustration" data-illustration="${id}" aria-label="${tr('放大查看','Enlarge')} · ${alt}"><img src="${item.file}" alt="${alt}"></button>
+ <div><time>${date}</time>`
+}
+function showIllustration(id){
+ const item=illustrations[id]
+ const alt=tr(...item.alt)
+ const credit=item.source?item.source():ext(patentURL(id),id+' · '+tr('说明书附图 ','Fig. ')+item.figure)
+ $('#researchFig figure').innerHTML=`<img src="${item.file}" alt="${alt}"><figcaption>${alt}<br>${credit}</figcaption>`
+ $('#researchFig').showModal()
+ $('#researchFig').scrollTop=0
+}
 function render(){
  document.documentElement.lang=tr('zh-CN','en')
  document.title=fullName()
@@ -142,14 +166,14 @@ function render(){
  <div id="paperlist" aria-live="polite"></div>
 </section>
  <section id="projects">${headings('研究项目','Research projects')}
- <article class="entry"><time>2025.10 – 2026.02</time><div><h3>${tr('美团 · 移动界面动线冗余度研究','Meituan · Redundant steps in mobile user journeys')}</h3>
+ ${illustratedEntry('meituan','2025.10 – 2026.02')}<h3>${tr('美团 · 移动界面动线冗余度研究','Meituan · Redundant steps in mobile user journeys')}</h3>
  <div class="role">${tr('核心成员　/　导师　张晶','Core team member · Advisor: Jing Zhang')}</div>
  <p>${tr('我通过用户访谈和操作观察，研究用户在外卖、到餐和酒店预订中遇到的重复操作与路径回退问题，参与建立移动界面冗余度评价方法。','Through interviews and task observation, I studied repeated actions and backtracking across food delivery, dining and hotel booking. I helped develop a method for evaluating unnecessary steps in mobile interfaces.')}</p></div></article>
- <article class="entry"><time>2023.01 – 2025.12</time><div><h3>${tr('线索整合下的多模态信息界面复杂度设计与评价方法研究','Designing and evaluating multimodal interface complexity through cue integration')}</h3>
+ ${illustratedEntry('nsfc','2023.01 – 2025.12')}<h3>${tr('线索整合下的多模态信息界面复杂度设计与评价方法研究','Designing and evaluating multimodal interface complexity through cue integration')}</h3>
  <div class="role">${tr('国家自然科学基金青年科学基金项目　/　主要成员　/　导师　张晶','NSFC Young Scientists Fund · Key team member · Advisor: Jing Zhang')}</div>
  <p>${tr('我使用 Tobii Pro Fusion 250 Hz 眼动仪与 ErgoLAB 采集反应时、注视和扫描路径数据，并编写 Python 程序，量化不同界面布局的视觉组织度。','I collected response times, fixations and scan paths using a Tobii Pro Fusion 250 Hz eye tracker and ErgoLAB. I wrote Python programs to quantify the visual organization of interface layouts.')}</p></div></article></section>
  <section id="patents">${headings('授权专利','Patents')}
- ${[['2024.08.23','CN221578492U','一种瘫痪患者用担架轮椅','Stretcher wheelchair for people with paralysis','<b>姜尚松</b>、陈君怡、龚正、张诺雯、姜丹妮、张晶','<b>S. Jiang</b>, J. Chen, Z. Gong, N. Zhang, D. Jiang, J. Zhang'],['2024.07.16','CN221330576U','一种智能办公桌','Smart office desk','张诺雯、张晶、<b>姜尚松</b>','N. Zhang, J. Zhang, <b>S. Jiang</b>']].map(([date,id,z,e,az,ae])=>`<article class="entry"><time>${date}</time><div><h3>${ext('https://patents.google.com/patent/'+id+tr('/zh','/en'),tr(z,e))}</h3><p class="authors">${tr(az,ae)}</p><div class="muted">${id} · ${tr('中国实用新型 · 南京林业大学','Chinese utility model · Nanjing Forestry University')}</div></div></article>`).join('')}</section>
+ ${[['2024.08.23','CN221578492U','一种瘫痪患者用担架轮椅','Stretcher wheelchair for people with paralysis','<b>姜尚松</b>、陈君怡、龚正、张诺雯、姜丹妮、张晶','<b>S. Jiang</b>, J. Chen, Z. Gong, N. Zhang, D. Jiang, J. Zhang'],['2024.07.16','CN221330576U','一种智能办公桌','Smart office desk','张诺雯、张晶、<b>姜尚松</b>','N. Zhang, J. Zhang, <b>S. Jiang</b>']].map(([date,id,z,e,az,ae])=>`${illustratedEntry(id,date)}<h3>${ext(patentURL(id),tr(z,e))}</h3><p class="authors">${tr(az,ae)}</p><div class="muted">${id} · ${tr('中国实用新型 · 南京林业大学','Chinese utility model · Nanjing Forestry University')}</div></div></article>`).join('')}</section>
  <section id="design"><div class="sectionhead">${headings('设计作品与竞赛','Design & awards')}<time>2026</time></div>${designs()}</section>
  <section id="education">${headings('教育与荣誉','Education & honors')}
  <article class="entry"><time>2025.09 – ${tr('至今','Present')}</time><div><h3>${tr('中国矿业大学','China University of Mining and Technology')}</h3><p>${tr('建筑与设计学院 · 设计学硕士在读　/　导师　邵将','Master’s student in Design, School of Architecture and Design · Advisor: Jiang Shao')}</p></div></article>
@@ -182,6 +206,8 @@ function render(){
 
 }
 document.addEventListener('click',e=>{
+ const image=e.target.closest('[data-illustration]')
+ if(image){showIllustration(image.dataset.illustration);return}
  if(e.target.closest('a[href="#p1"],a[href="#p6"]')&&(filter||byTopic)){filter=0;byTopic=false;listPapers()}
  if(e.target.tagName==='DIALOG')e.target.close()
 })
