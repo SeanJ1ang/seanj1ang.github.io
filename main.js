@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s)
-let en=new URLSearchParams(location.search).get('lang')==='en', filter=0, byTopic=false
+let en=!/^zh(?:-|$)/i.test(new URLSearchParams(location.search).get('lang')||''), filter=0, byTopic=false
 const tr=(zh,eng)=>en?eng:zh
 const ext=(url,title,cls='')=>`<a target="_blank" rel="noopener noreferrer" href="${url}" class="${cls}">${title}</a>`
 const fullName=()=>tr('姜尚松','Shangsong Jiang')
@@ -58,7 +58,7 @@ function profile(){
  <p>${tr('中国矿业大学 · 江苏徐州','China University of Mining and Technology, Xuzhou')}</p>
  <div class="contact">${ext(scholar+'&hl='+tr('zh-CN','en'),cap+'Google Scholar')}<a href="#publications">${book}${tr('论文','Papers')}</a></div></div></div>
  <section class="news" id="news">${headings('近期动态','News')}<div>
- <a href="#anchor"><time>[2026] 🏆</time><span>${tr('ANCHOR 获飞书 AI 先锋未来人才大赛安克创新赛道第一名，入围全国 40 强。','ANCHOR placed first in the Anker Innovations track of Feishu’s AI for Future Talent competition and reached the national top 40.')}</span></a>
+ <a href="#anchor"><time>[2026] 🏆</time><span>${tr('ANCHOR 在飞书 AI 大赛中获安克创新赛道第一名，入围全国 40 强。','ANCHOR placed first in the Anker Innovations track of Feishu’s AI competition and reached the national top 40.')}</span></a>
  <a href="#d0"><time>[07/2026] 🏆</time><span>${tr('Vela 获 DNA Paris 设计大奖，Desyn 获荣誉提名。','Vela won a DNA Paris Design Award and Desyn received an honorable mention.')}</span></a>
  <a href="#p1"><time>[04/2026] 📄</time><span>${tr('触屏三维交互论文发表于','Our 3D touch paper appeared in')} <em>IJHCI</em>${tr('。','.')}</span></a>
  <a href="#d1"><time>[03/2026] 🏅</time><span>${tr('RehabFlex、FreshLite、Desyn 和 AU-LOV 获 MUSE 设计奖学生组银奖。','RehabFlex, FreshLite, Desyn and AU-LOV won silver at the MUSE Design Awards.')}</span></a>
@@ -128,10 +128,9 @@ function openAward(id){
  $('#product').showModal()
  $('#product').scrollTop=0
 }
-const anchorCompetition=()=>ext('https://activity.feishu.cn/future-talent',tr('2026 飞书 AI 先锋未来人才大赛','2026 Feishu AI for Future Talent Competition'))
 const illustrations={
- anchor:{file:['feishu-talent.png','anchor-en.png'],alt:['2026 飞书 AI 先锋未来人才大赛赛事标识','ANCHOR project wordmark'],source:anchorCompetition},
- meituan:{file:['meituan.jpg','meituan-en.svg'],alt:['美团标识','Meituan wordmark'],
+ anchor:{file:'anchor-en.png',icon:'anchor-icon.svg',alt:['ANCHOR 工作台标识','ANCHOR workspace logo']},
+ meituan:{file:['meituan.jpg','meituan-logo.svg'],alt:['美团标识','Meituan logo'],
   source:()=>ext(tr('https://www.meituan.com/media','https://www.meituan.com/en-US/about-us'),tr('美团媒体资源','About Meituan'))},
  nsfc:{file:'dashboard-study.jpg',alt:['从仪表盘界面提取实验材料','Abstracting dashboard layouts into experimental stimuli'],
   source:()=>ext('https://www.mdpi.com/1424-8220/24/18/5966','Sensors 2024 · Fig. 1')+' · © N. Zhang, J. Zhang, S. Jiang, W. Ge · '+ext('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')},
@@ -139,18 +138,22 @@ const illustrations={
  CN221330576U:{file:'CN221330576U.png',alt:['智能办公桌整体结构','Smart office desk assembly'],figure:1}
 }
 const patentURL=id=>'https://patents.google.com/patent/'+id+tr('/zh','/en')
+function illustrationImage(item,alt){
+ const image=`<img src="${localize(item.file)}" alt="${alt}">`
+ return item.icon?`<span class="project-logo"><img src="${item.icon}" alt="">${image}</span>`:image
+}
 function illustratedEntry(id,date){
  const item=illustrations[id]
  const alt=tr(...item.alt)
  return `<article class="entry illustrated" id="${id}">
- <button class="illustration" data-illustration="${id}" aria-label="${tr('放大查看','Enlarge')} · ${alt}"><img src="${localize(item.file)}" alt="${alt}"></button>
+ <button class="illustration" data-illustration="${id}" aria-label="${tr('放大查看','Enlarge')} · ${alt}">${illustrationImage(item,alt)}</button>
  <div><time>${date}</time>`
 }
 function showIllustration(id){
  const item=illustrations[id]
  const alt=tr(...item.alt)
- const credit=item.source?item.source():ext(patentURL(id),id+' · '+tr('说明书附图 ','Fig. ')+item.figure)
- $('#researchFig figure').innerHTML=`<img src="${localize(item.file)}" alt="${alt}"><figcaption>${alt}<br>${credit}</figcaption>`
+ const credit=item.figure?ext(patentURL(id),id+' · '+tr('说明书附图 ','Fig. ')+item.figure):item.source?.()
+ $('#researchFig figure').innerHTML=`${illustrationImage(item,alt)}<figcaption>${alt}${credit?'<br>'+credit:''}</figcaption>`
  $('#researchFig').showModal()
  $('#researchFig').scrollTop=0
 }
@@ -173,9 +176,8 @@ function render(){
 </section>
  <section id="projects">${headings('研究与实践项目','Research & Applied Projects')}
  ${illustratedEntry('anchor','2026')}<h3>${tr('ANCHOR · AI 辅助产品设计与定义工作台','ANCHOR · An AI workspace for product design and definition')}</h3>
- <div class="role">${tr('对对队 · 团队成员','Team Duidui · Team member')} · ${fullName()}</div>
- <p>${tr('我们在飞书上搭建了 ANCHOR。以「择醒」（Sleep Aware）为例，AI 从用户调研中提取需求、质疑方案假设，产品、设计和工程团队共同决定采用哪种方案，并记录取舍依据。','We built ANCHOR in Feishu. In our Sleep Aware case study, AI identified needs in user research and challenged design assumptions. Product managers, designers and engineers compared concepts and documented why they chose one.')}</p>
- <div class="project-award">${anchorCompetition()}<span class="result">${tr('安克创新赛道第一名 · 全国 40 强','1st place, Anker Innovations track · Top 40 nationwide')}</span></div></div></article>
+ <p>${tr('ANCHOR 是搭建在飞书上的产品设计工作台。在「择醒」（Sleep Aware）项目中，AI 从用户调研中提炼需求、质疑设计假设，帮助产品经理、设计师和工程师比较方案并记录取舍依据。','Product managers, designers and engineers used ANCHOR, a Feishu workspace, to compare design concepts for Sleep Aware and document their decisions. AI helped identify user needs in research findings and question design assumptions.')}</p>
+ <div class="project-award"><span class="result">${tr('安克创新赛道第一名 · 全国 40 强','1st place, Anker Innovations track · Top 40 nationwide')}</span></div></div></article>
  ${illustratedEntry('meituan','2025.10 – 2026.02')}<h3>${tr('美团 · 移动界面动线冗余度研究','Meituan · Redundant steps in mobile user journeys')}</h3>
  <div class="role">${tr('核心成员　/　导师　张晶','Core team member · Advisor: Jing Zhang')}</div>
  <p>${tr('我通过用户访谈和操作观察，研究用户在外卖、到餐和酒店预订中遇到的重复操作与路径回退问题，参与建立移动界面冗余度评价方法。','Through interviews and task observation, I studied repeated actions and backtracking across food delivery, dining and hotel booking. I helped develop a method for evaluating unnecessary steps in mobile interfaces.')}</p></div></article>
@@ -193,8 +195,8 @@ function render(){
   en=!en
   if(location.protocol==='https:'||location.protocol==='http:'){
    const url=new URL(location.href)
-   if(en)url.searchParams.set('lang','en')
-   else url.searchParams.delete('lang')
+   if(en)url.searchParams.delete('lang')
+   else url.searchParams.set('lang','zh')
    history.replaceState(history.state,'',url)
   }
   render()

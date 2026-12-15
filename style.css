@@ -71,9 +71,12 @@ button.zoom:hover>*{transform:scale(1.025)}
 .work h3 span{font-size:14px;font-weight:400;color:#465362;margin-left:6px}
 .project-award{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;margin-top:7px}
 .result{font-weight:600;color:#273a55}
-#anchor .illustration img{width:90%;margin-inline:auto}
-html[lang="en"] :is(#anchor,#meituan) .illustration img{width:78%;margin-inline:auto}
-#researchFig img[alt$="wordmark"]{width:min(390px,75vw);margin-block:32px}
+.project-logo{display:flex;align-items:center;gap:3%;width:89%;margin:auto}
+.project-logo img:first-child{width:26%;height:auto}
+.project-logo img:last-child{width:71%;height:auto}
+#anchor .illustration{padding-block:24px}
+html[lang="en"] #meituan .illustration img{width:84%;margin-inline:auto}
+#researchFig .project-logo,#researchFig img[alt="Meituan logo"]{width:min(460px,76vw);margin:40px auto}
 .prize{font-size:14px;margin-top:4px}
 .honors{display:flex;flex-wrap:wrap;gap:3px 24px}
 
@@ -109,7 +112,9 @@ body:has(dialog[open]){overflow:hidden}
 }
 
 @media(max-width:650px){
- html[lang="en"] :is(#anchor,#meituan) .illustration img{width:65%;margin-block:14px}
+ #anchor .illustration{padding-block:18px}
+ .project-logo{width:74%}
+ html[lang="en"] #meituan .illustration img{width:70%;margin-block:18px}
  .layout{width:91%;padding-top:20px;gap:18px}
  aside{display:contents}
  main{display:contents}
