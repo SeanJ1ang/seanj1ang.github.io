@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Analytics &amp; privacy</title>
+<style>
+  body{max-width:640px;margin:7vh auto;padding:0 24px;font:16px/1.7 system-ui,sans-serif;color:#222939}
+  a,button{color:#14498c}nav{display:flex;justify-content:space-between}
+  h1{font-size:24px;margin:32px 0 14px}
+  button{font:inherit;padding:7px 14px;background:#edf4fb;border:1px solid #b9d0eb;border-radius:5px;cursor:pointer}
+  #status{color:#465362;font-size:14px}
+</style>
+</head>
+<body>
+<div lang="en" id="en">
+  <nav><a href="./">← Homepage</a><a href="?lang=zh" lang="zh">中文</a></nav>
+  <h1>Analytics &amp; privacy</h1>
+  <p>I use Umami Cloud to understand which publications, projects, patents and designs visitors explore. It records visits, referring domains, selected campaign tags, browser and device information, language changes, filters, image previews and link clicks.</p>
+  <p>An item that stays at the centre of the active window for six seconds counts once per page load. This measures visibility. It cannot tell me whether someone read a paper.</p>
+  <p>Umami uses the IP address and browser information to estimate location and group activity into sessions. This site does not set analytics cookies, assign personal IDs or record your screen. The free plan retains data for six months. <a rel="noreferrer" href="https://docs.umami.is/docs/sessions">How Umami groups visits</a></p>
+  <p>This page has no analytics. You can exclude this browser from future tracking on this site. The choice is saved locally until you remove it or clear site data.</p>
+</div>
+<div lang="zh-CN" id="zh" hidden>
+  <nav><a href="./?lang=zh">← 返回主页</a><a href="?" lang="en">English</a></nav>
+  <h1>访问统计与隐私</h1>
+  <p>我使用 Umami Cloud 了解访客关注的论文、项目、专利与设计作品。统计内容包括访问次数、来源域名、预设渠道标签、浏览器和设备信息，以及语言切换、筛选、放大图片和点击链接等操作。</p>
+  <p>一项成果在当前活动窗口的中央连续展示 6 秒，会记录一次。每次加载主页后，同一项成果最多记录一次展示。这个指标不能证明访客阅读了论文。</p>
+  <p>Umami 使用 IP 地址和浏览器信息估算地区、区分访问会话。本站不设置统计 Cookie，不分配个人身份编号，也不录屏。免费方案保留 6 个月的数据。<a rel="noreferrer" href="https://docs.umami.is/docs/sessions">了解 Umami 的会话统计方式</a></p>
+  <p>此说明页不加载统计。你可以选择排除当前浏览器今后对本站的访问。选择保存在本机，直至你恢复统计或清除站点数据。</p>
+</div>
+<button id="choice" hidden></button>
+<p id="status" role="status"></p>
+<script>
+const zh = new URLSearchParams(location.search).get('lang') === 'zh'
+const text = (cn, en) => zh ? cn : en
+document.documentElement.lang = text('zh-CN', 'en')
+document.querySelector('#en').hidden = zh
+document.querySelector('#zh').hidden = !zh
+document.title = document.querySelector('div:not([hidden]) h1').textContent
+const button = document.querySelector('#choice')
+const note = document.querySelector('#status')
+const flag = 'umami.disabled'
+function refresh(toggle = false) {
+  if (navigator.globalPrivacyControl || ['1', 'yes'].includes(navigator.doNotTrack)) {
+    note.textContent = text('已按浏览器的隐私设置停用统计。', 'Analytics is off because of your browser privacy settings.')
+    return
+  }
+  try {
+    if (toggle) {
+      if (localStorage.getItem(flag)) localStorage.removeItem(flag)
+      else localStorage.setItem(flag, '1')
+    }
+    const off = !!localStorage.getItem(flag)
+    note.textContent = off ? text('已排除当前浏览器的访问。', 'Visits from this browser are excluded.')
+      : text('当前浏览器未选择退出统计。', 'You have not opted out on this browser.')
+    button.textContent = off ? text('恢复统计', 'Allow analytics') : text('排除我的访问', 'Exclude my visits')
+    button.hidden = false
+  } catch {
+    button.hidden = true
+    note.textContent = text('无法保存偏好。主页在无法读取本地存储时停用统计。', 'Could not save preferences. Analytics is off when local storage cannot be read.')
+  }
+}
+button.onclick = () => refresh(true)
+window.addEventListener('pageshow', () => refresh())
+refresh()
+</script>
+</body>
+</html>

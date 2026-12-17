@@ -161,6 +161,12 @@ function render(){
  document.documentElement.lang=tr('zh-CN','en')
  document.title=fullName()
  $('footer span').textContent='© 2026 '+fullName()
+ const privacy=$('#privacy')
+ if(privacy){
+  privacy.href=tr('privacy.html?lang=zh','privacy.html')
+  privacy.title=tr('访问统计说明与退出','Analytics privacy and opt-out')
+  privacy.setAttribute('aria-label',privacy.textContent+' · '+privacy.title)
+ }
  $('meta[name="description"]').content=tr('姜尚松，中国矿业大学设计学硕士研究生，研究方向为人机交互、设计与应用机器学习。','Shangsong Jiang, a master’s student in Design at China University of Mining and Technology. Research in human–computer interaction, design and applied machine learning.')
 
  $('#up').textContent=tr('回到顶部 ↑','Back to top ↑')
